@@ -5,9 +5,7 @@
 **A modular, CPU-first tokenizer research framework in Python.**
 Train, benchmark and compare 7 tokenization algorithms with reproducible experiments and lossless round-trip checks.
 
-!\[Python](https://img.shields.io/badge/python-3.12-blue)
-!\[Tests](https://img.shields.io/badge/tests-57%20passing-brightgreen)
-!\[License](https://img.shields.io/badge/license-MIT-lightgrey)
+
 
 </div>
 
