@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Large datasets & trained artifacts
+data/raw/*
+data/processed/*
+data/training/*
+data/validation/*
+data/evaluation/*
+!data/**/.gitkeep
+models/*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

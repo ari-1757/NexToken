@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NexToken Playground &amp; Vocabulary Explorer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-soft: #dbeafe;
+      --ok: #15803d;
+      --warn: #b91c1c;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #334155;
+        --accent: #60a5fa;
+        --accent-soft: #1e3a8a;
+        --ok: #4ade80;
+        --warn: #f87171;
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: -9999px;
+      inset-block-start: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.375rem;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .skip-link:focus { inset-inline-start: 0.5rem; }
+
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    header {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-inline-size: 1200px;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    h1 { font-size: 1.35rem; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0.15rem 0 0; }
+
+    main {
+      max-inline-size: 1200px;
+      margin-inline: auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+    }
+
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.25rem;
+      border-block-end: 1px solid var(--border);
+      margin-block-end: 1.25rem;
+    }
+
+    .tablist button[role="tab"] {
+      position: relative;
+      flex: none;
+      min-block-size: 40px;
+      padding: 0.5rem 1rem;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tablist button[role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tablist button[role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-block-end: 1rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-block-end: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-block-end: 0.35rem;
+    }
+
+    textarea, input[type="text"], select {
+      inline-size: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+    }
+
+    textarea {
+      min-block-size: 110px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-block-start: 0.85rem;
+    }
+
+    button.primary, button.secondary {
+      min-block-size: 36px;
+      min-inline-size: 36px;
+      padding: 0.45rem 0.95rem;
+      border-radius: 0.5rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .model-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-alt);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-block-end: 1px solid var(--border);
+      padding-block-end: 0.5rem;
+      margin-block-end: 0.65rem;
+    }
+
+    .result-title { font-size: 1rem; font-weight: 700; margin: 0; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-block-end: 0.75rem;
+    }
+
+    .token-stream {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: flex-start;
+    }
+
+    .tok-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.3rem;
+      padding: 0.2rem 0.45rem;
+      border-radius: 0.35rem;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #0f172a;
+    }
+
+    .tok-chip sub {
+      font-size: 0.7rem;
+      color: #334155;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(520px, 72vh);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      container-type: inline-size;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+
+    caption {
+      text-align: start;
+      padding: 0.65rem 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      padding: 0.5rem 0.75rem;
+      border-block-end: 1px solid var(--border);
+      text-align: start;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin-block-end: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; }
+      tbody th { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface-alt); }
+      td:nth-child(2)::before { content: "Display: "; font-weight: 600; }
+      td:nth-child(3)::before { content: "Frequency: "; font-weight: 600; }
+      td:nth-child(4)::before { content: "Length: "; font-weight: 600; }
+      td:nth-child(5)::before { content: "Type: "; font-weight: 600; }
+    }
+
+    .status-line {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-block-start: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>NexToken Playground &amp; Vocabulary Explorer</h1>
+        <p class="subtitle">Side-by-side tokenization comparison, compression stats, and vocabulary inspection</p>
+      </div>
+      <div id="health-status" class="badge" aria-live="polite">Loading models…</div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <div class="tablist" role="tablist" aria-label="Playground views">
+      <button type="button" role="tab" id="tab-playground" aria-selected="true">Tokenizer Playground</button>
+      <button type="button" role="tab" id="tab-vocab" aria-selected="false">Vocabulary Explorer</button>
+    </div>
+
+    <section id="panel-playground" role="tabpanel" aria-labelledby="tab-playground" tabindex="0">
+      <div class="panel-card">
+        <label for="input-text">Input text to tokenize</label>
+        <textarea id="input-text">NexToken adaptive merging handles Python `def f(x): return x * 2`, numbers 3.14159, and Unicode 🚀 café 日本語 cleanly!</textarea>
+
+        <div style="margin-block-start: 0.85rem;">
+          <span style="display:block;font-size:0.875rem;font-weight:600;margin-block-end:0.35rem;">Models to compare</span>
+          <div id="model-checkboxes" class="model-checks"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="encode-btn" class="primary">Tokenize &amp; Compare</button>
+          <button type="button" id="sample-code-btn" class="secondary">Sample: Code</button>
+          <button type="button" id="sample-uni-btn" class="secondary">Sample: Multilingual</button>
+          <label class="check-pill"><input type="checkbox" id="add-bos"> Add [BOS]</label>
+          <label class="check-pill"><input type="checkbox" id="add-eos"> Add [EOS]</label>
+        </div>
+        <div id="encode-status" class="status-line" aria-live="polite"></div>
+      </div>
+
+      <div id="results-container" class="results-grid"></div>
+    </section>
+
+    <section id="panel-vocab" role="tabpanel" aria-labelledby="tab-vocab" hidden>
+      <div class="panel-card">
+        <div class="controls-grid">
+          <div>
+            <label for="vocab-model">Model</label>
+            <select id="vocab-model"></select>
+          </div>
+          <div>
+            <label for="vocab-query">Search token or ID</label>
+            <input type="text" id="vocab-query" placeholder="e.g. token, ##ing, 42">
+          </div>
+          <div>
+            <label for="vocab-sort">Sort by</label>
+            <select id="vocab-sort">
+              <option value="id">Token ID (ascending)</option>
+              <option value="freq_desc">Frequency (descending)</option>
+              <option value="len_desc">Length (descending)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="vocab-search-btn" class="primary">Search</button>
+          <button type="button" id="vocab-prev-btn" class="secondary">Previous 50</button>
+          <button type="button" id="vocab-next-btn" class="secondary">Next 50</button>
+          <span id="vocab-summary" class="status-line" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="vocab-table-caption" class="table-wrapper">
+        <table>
+          <caption id="vocab-table-caption">Learned Vocabulary Entries</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Display Token</th>
+              <th scope="col">Frequency</th>
+              <th scope="col">Length</th>
+              <th scope="col">Type</th>
+            </tr>
+          </thead>
+          <tbody id="vocab-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CHIP_COLORS = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#ede9fe", "#cffafe"];
+    let availableModels = [];
+    let vocabOffset = 0;
+    const VOCAB_LIMIT = 50;
+
+    // Tabs behavior (accessible keyboard + aria-selected)
+    const tabButtons = [
+      { tab: document.getElementById("tab-playground"), panel: document.getElementById("panel-playground") },
+      { tab: document.getElementById("tab-vocab"), panel: document.getElementById("panel-vocab") },
+    ];
+
+    function activateTab(index) {
+      tabButtons.forEach(({ tab, panel }, i) => {
+        const active = i === index;
+        tab.setAttribute("aria-selected", String(active));
+        panel.hidden = !active;
+        if (active) panel.setAttribute("tabindex", "0");
+        else panel.removeAttribute("tabindex");
+      });
+    }
+
+    tabButtons.forEach(({ tab }, i) => {
+      tab.addEventListener("click", () => activateTab(i));
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          const next = (i + (e.key === "ArrowRight" ? 1 : -1) + tabButtons.length) % tabButtons.length;
+          activateTab(next);
+          tabButtons[next].tab.focus();
+        }
+      });
+    });
+
+    async function loadModels() {
+      const status = document.getElementById("health-status");
+      const checks = document.getElementById("model-checkboxes");
+      const select = document.getElementById("vocab-model");
+      try {
+        const res = await fetch("/api/models");
+        const data = await res.json();
+        availableModels = data.models || [];
+        status.textContent = `${availableModels.length} model(s) loaded`;
+
+        checks.replaceChildren();
+        select.replaceChildren();
+
+        availableModels.forEach((m, idx) => {
+          const lbl = document.createElement("label");
+          lbl.className = "check-pill";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = m.name;
+          cb.checked = idx < 4;
+          lbl.append(cb, document.createTextNode(`${m.name} (${m.algorithm}, ${m.vocab_size.toLocaleString()})`));
+          checks.appendChild(lbl);
+
+          const opt = document.createElement("option");
+          opt.value = m.name;
+          opt.textContent = `${m.name} (${m.algorithm}, ${m.vocab_size.toLocaleString()})`;
+          select.appendChild(opt);
+        });
+
+        if (availableModels.length > 0) {
+          await runEncode();
+          await loadVocab();
+        } else {
+          document.getElementById("encode-status").textContent = "No saved models found in models directory.";
+        }
+      } catch (err) {
+        status.textContent = "Failed to load models";
+      }
+    }
+
+    async function runEncode() {
+      const text = document.getElementById("input-text").value;
+      const selected = Array.from(document.querySelectorAll("#model-checkboxes input:checked")).map((el) => el.value);
+      const status = document.getElementById("encode-status");
+      const container = document.getElementById("results-container");
+
+      if (selected.length === 0) {
+        status.textContent = "Select at least one model to compare.";
+        container.replaceChildren();
+        return;
+      }
+
+      status.textContent = "Tokenizing…";
+      const res = await fetch("/api/encode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          models: selected,
+          add_bos: document.getElementById("add-bos").checked,
+          add_eos: document.getElementById("add-eos").checked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error || "Encoding error";
+        return;
+      }
+
+      status.textContent = `Compared ${data.results.length} model(s) on ${text.length} chars.`;
+      container.replaceChildren();
+
+      data.results.forEach((r) => {
+        const card = document.createElement("article");
+        card.className = "result-card";
+
+        const head = document.createElement("div");
+        head.className = "result-header";
+        const h2 = document.createElement("h2");
+        h2.className = "result-title";
+        h2.textContent = r.model;
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = `${r.algorithm} · ${r.vocab_size.toLocaleString()}`;
+        head.append(h2, badge);
+
+        const metrics = document.createElement("div");
+        metrics.className = "metrics-bar";
+        metrics.textContent =
+          `${r.total_tokens} tokens · ${r.bytes_per_token.toFixed(2)} B/tok · ` +
+          `${r.chars_per_token.toFixed(2)} ch/tok · ${r.unknown_tokens} UNK · ` +
+          `${r.encode_ms.toFixed(3)} ms · Round-trip: ${r.round_trip_ok ? "OK" : "MISMATCH"}`;
+
+        const stream = document.createElement("div");
+        stream.className = "token-stream";
+        r.spans.forEach((s) => {
+          const chip = document.createElement("span");
+          chip.className = "tok-chip";
+          chip.style.background = s.is_unk ? "#fee2e2" : CHIP_COLORS[s.index % CHIP_COLORS.length];
+          chip.title = `ID: ${s.token_id} | Length: ${s.char_length}`;
+          chip.textContent = s.display_token.replaceAll(" ", "\u00B7").replaceAll("\n", "\\n");
+          const sub = document.createElement("sub");
+          sub.textContent = String(s.token_id);
+          chip.appendChild(sub);
+          stream.appendChild(chip);
+        });
+
+        card.append(head, metrics, stream);
+        container.appendChild(card);
+      });
+    }
+
+    async function loadVocab() {
+      const model = document.getElementById("vocab-model").value;
+      if (!model) return;
+      const q = document.getElementById("vocab-query").value;
+      const sort = document.getElementById("vocab-sort").value;
+      const params = new URLSearchParams({
+        model,
+        q,
+        sort,
+        offset: String(vocabOffset),
+        limit: String(VOCAB_LIMIT),
+      });
+      const res = await fetch(`/api/vocab?${params.toString()}`);
+      const data = await res.json();
+      const tbody = document.getElementById("vocab-tbody");
+      const summary = document.getElementById("vocab-summary");
+
+      if (!res.ok) {
+        summary.textContent = data.error || "Failed to load vocabulary";
+        return;
+      }
+
+      const start = data.total_matching === 0 ? 0 : data.offset + 1;
+      const end = Math.min(data.offset + data.items.length, data.total_matching);
+      summary.textContent = `Showing ${start}–${end} of ${data.total_matching.toLocaleString()} matching tokens`;
+
+      tbody.replaceChildren();
+      data.items.forEach((item) => {
+        const tr = document.createElement("tr");
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = String(item.id);
+
+        const tdDisp = document.createElement("td");
+        tdDisp.textContent = JSON.stringify(item.display_token);
+
+        const tdFreq = document.createElement("td");
+        tdFreq.textContent = item.frequency.toLocaleString();
+
+        const tdLen = document.createElement("td");
+        tdLen.textContent = String(item.length);
+
+        const tdType = document.createElement("td");
+        tdType.textContent = item.is_special ? "special" : "regular";
+
+        tr.append(th, tdDisp, tdFreq, tdLen, tdType);
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("encode-btn").addEventListener("click", runEncode);
+    document.getElementById("sample-code-btn").addEventListener("click", () => {
+      document.getElementById("input-text").value =
+        "def encode_batch(texts: list[str], max_length: int = 512) -> list[list[int]]:\n    return [tokenizer.encode(t)[:max_length] for t in texts]";
+      runEncode();
+    });
+    document.getElementById("sample-uni-btn").addEventListener("click", () => {
+      document.getElementById("input-text").value =
+        "Español: tokenización | 日本語: 自然言語処理 | العربية: معالجة اللغة | Math: ∀x∈ℝ 🚀✨";
+      runEncode();
+    });
+
+    document.getElementById("vocab-search-btn").addEventListener("click", () => {
+      vocabOffset = 0;
+      loadVocab();
+    });
+    document.getElementById("vocab-model").addEventListener("change", () => {
+      vocabOffset = 0;
+      loadVocab();
+    });
+    document.getElementById("vocab-sort").addEventListener("change", () => {
+      vocabOffset = 0;
+      loadVocab();
+    });
+    document.getElementById("vocab-prev-btn").addEventListener("click", () => {
+      vocabOffset = Math.max(0, vocabOffset - VOCAB_LIMIT);
+      loadVocab();
+    });
+    document.getElementById("vocab-next-btn").addEventListener("click", () => {
+      vocabOffset += VOCAB_LIMIT;
+      loadVocab();
+    });
+
+    loadModels();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+
+{
+  "dataset": "HuggingFaceFW/fineweb",
+  "dataset_config": "sample-10BT",
+  "split": "train",
+  "target_size_mb": 100,
+  "output_directory": "data/raw",
+  "output_filename": "fineweb_english.txt",
+  "language": "English",
+  "streaming": true
+}

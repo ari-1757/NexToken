@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nextoken"
+version = "0.1.0"
+description = "An experimental, modular, high-performance text tokenization research framework."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=3.0.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "psutil>=6.0.0",
+    "pyarrow>=18.0.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "matplotlib>=3.9.0",
+]
+
+[project.scripts]
+nextoken = "nextoken.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-v"

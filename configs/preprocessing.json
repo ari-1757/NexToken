@@ -1,0 +1,27 @@
+{
+  "input_path": "data/raw/fineweb_english.txt",
+  "processed_dir": "data/processed",
+  "training_dir": "data/training",
+  "validation_dir": "data/validation",
+  "evaluation_dir": "data/evaluation",
+  "cleaned_filename": "cleaned_corpus.txt",
+  "metadata_filename": "corpus_metadata.json",
+  "document_separator": "\n\n",
+  "unicode_normalization": "NFC",
+  "lowercase": false,
+  "remove_control_chars": true,
+  "preserve_newlines": true,
+  "preserve_tabs": true,
+  "collapse_horizontal_whitespace": false,
+  "strip_documents": true,
+  "deduplicate": true,
+  "dedup_case_sensitive": true,
+  "min_doc_chars": 20,
+  "min_doc_words": 3,
+  "split_ratios": {
+    "train": 0.90,
+    "validation": 0.05,
+    "test": 0.05
+  },
+  "random_seed": 42
+}
